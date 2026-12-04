@@ -278,4 +278,27 @@ mod tests {
 
     assert!(!has_headers(&config));
   }
+
+  #[test]
+  fn setup_csv_contents_keeps_full_column_names() {
+    let request = Request::new(proto::ConfigureInteractionRequest {
+      content_type: "text/csv;charset=UTF-8".to_string(),
+      contents_config: Some(to_proto_struct(&hashmap! {
+        "csvHeaders".to_string() => json!(true),
+        "column:order_id".to_string() => json!("matching(type,'x')"),
+        "column:line1".to_string() => json!("matching(type,'a')"),
+        "column:line2".to_string() => json!("matching(number,5)")
+      })),
+      ..Default::default()
+    });
+
+    let response = setup_csv_contents(&request).expect("setup should succeed");
+    let interaction = &response.get_ref().interaction[0];
+    let body = interaction.contents.as_ref().unwrap().content.as_ref().unwrap();
+    // Config keys sort alphabetically, so line1, line2 come before order_id.
+    assert_eq!(String::from_utf8_lossy(body), "line1,line2,order_id\na,5,x\n");
+    assert!(interaction.rules.contains_key("column:order_id"));
+    assert!(interaction.rules.contains_key("column:line1"));
+    assert!(interaction.rules.contains_key("column:line2"));
+  }
 }
