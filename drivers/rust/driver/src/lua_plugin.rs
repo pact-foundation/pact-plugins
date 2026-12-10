@@ -56,7 +56,7 @@ use async_trait::async_trait;
 use mlua::{Function, Lua, LuaSerdeExt, Table, Value, Variadic};
 use rsa::pkcs1::{DecodeRsaPrivateKey, DecodeRsaPublicKey, EncodeRsaPublicKey, LineEnding};
 use rsa::{Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
-use sha2::{Digest, Sha512};
+use rsa::sha2::{Digest, Sha512};
 use tracing::{debug, warn};
 
 use crate::call_chain;
